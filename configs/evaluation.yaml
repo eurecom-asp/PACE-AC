@@ -1,0 +1,14 @@
+{
+  "asr": "Whisper base multilingual",
+  "language": "en",
+  "reference": "source transcription",
+  "averaging": "unweighted utterance-target pairs",
+  "accent_max_seconds": 12,
+  "ecapa_batch_size": 1,
+  "accent_revision": "0f2278352fca960771fd476bec4a6e61a28cda3c",
+  "ecapa_revision": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+  "speaker_metrics": [
+    "ECAPA_SIM",
+    "Resemblyzer_SIM"
+  ]
+}

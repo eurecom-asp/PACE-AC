@@ -1,0 +1,7 @@
+# Implementation notes
+
+The recommended operating point uses historical-v4 and log-domain UOT. The stage-1 cost squares the squared-Euclidean POT distance. Both independent strides are 5, alpha is .4, gamma is .7 and top-k is 4. Stage 2 searches full WavLM features and gathers full-dimensional synthesis vectors. WavLM layer 6 and the rank-four basis remain fixed. UOT uses reg .01, reg_m .1, at most 1,000 iterations, tolerance 1e-6 and barycentric epsilon 1e-8. The stable solver retains the original entropy objective, mass normalization and low-mass damping.
+
+Explicit legacy mode preserves the POT 0.9.3 outputs, including returned plans following numerical failure. The default stable mode records and rejects failed alignment. The manuscript comparison uses squared Euclidean cost, alpha 1, accent-space ranking and unit strides. The latter are an implementation choice where the manuscript did not specify strides. Experimental results with this group of changes cannot identify a single causal parameter. Inference projects raw WavLM features. Standardization and the gender basis are used to learn the accent basis.
+
+Historical V4 full-space Stage 1 UOT and manuscript full-space Stage 2 retrieval are distinct ablations. The historical table version, gender decorrelation, learned subspace identity, reported SECS evaluator and the missing external baseline training assets remain documented. [RC2 difference log](audit-20261130T182510/MANUSCRIPT_DISCREPANCIES.md) · [RC2 numerical audit](audit-20261130T182510/UOT_NUMERICAL_AUDIT.md)

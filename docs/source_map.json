@@ -1,0 +1,157 @@
+{
+  "build_banks.py": {
+    "archived_source": "UOT_arctic/build_banks_knn.py",
+    "source_sha256": "18d576e52ce6cd6daa08b977c0db8b534e7765851cb1e23da13be51fcc2cd2ed",
+    "release_sha256": "4f16a92713141fcab53ed9796c27c1cc3a3f6adac3ab1228a3bc871c2886696f"
+  },
+  "build_banks_provenance.py": {
+    "archived_source": "UOT_arctic/build_banks_knn_provenance.py",
+    "source_sha256": "9a5ff732692db02b544cffed9a4c6a85fe2066a6190cce4df0e6cfa7e5405b76",
+    "release_sha256": "edf89db7e653f2ea46e1e12a129e450bd6a144d9da5c4fdecb43aa3a321bcf89"
+  },
+  "convert_with_vocoder.py": {
+    "archived_source": "UOT_arctic/convert_with_vocoder.py",
+    "source_sha256": "182fceae16aab6df8e85409133e46ffabb01557114dda209edb218b51de6c5de",
+    "release_sha256": "c8d20edac5016dbe43a218d3c37be0006a34a3c3e2461ad307bc421478d535df"
+  },
+  "evaluation/crossfit/01_score_objective.py": {
+    "archived_source": "UOT_arctic/pace_rebuttal_remaining_v2/01_score_objective.py",
+    "source_sha256": "e52c435bab46da0a94903fb5af48483ef7a364440221f280028fa81daa8c1de2",
+    "release_sha256": "e52c435bab46da0a94903fb5af48483ef7a364440221f280028fa81daa8c1de2"
+  },
+  "evaluation/crossfit/02_eval_hf_accent.py": {
+    "archived_source": "UOT_arctic/pace_rebuttal_remaining_v2/02_eval_hf_accent.py",
+    "source_sha256": "3ea1660c8b1ed5c03a1f9ef69989bac35828a6b2f4fe3e90f728e99a8a244443",
+    "release_sha256": "40908fd30d93a6d6e3fa67c65a081b1d72d7620f2cca9c31bfd8a20b2462ff9c"
+  },
+  "evaluation/crossfit/03_eval_whisper_utt_crossfit.py": {
+    "archived_source": "UOT_arctic/pace_rebuttal_remaining_v2/03_eval_whisper_utt_crossfit.py",
+    "source_sha256": "675508fa999952e290436c980592ebd43dcfadcf8877411d52a121de4d1db71e",
+    "release_sha256": "675508fa999952e290436c980592ebd43dcfadcf8877411d52a121de4d1db71e"
+  },
+  "evaluation/crossfit/04_cluster_bootstrap.py": {
+    "archived_source": "UOT_arctic/pace_rebuttal_remaining_v2/04_cluster_bootstrap.py",
+    "source_sha256": "b2b7f1d7a7998d5d33b2d8fddaadf5cda59d5094e501a74023de09c514541584",
+    "release_sha256": "b2b7f1d7a7998d5d33b2d8fddaadf5cda59d5094e501a74023de09c514541584"
+  },
+  "evaluation/crossfit/05_paired_cluster_bootstrap.py": {
+    "archived_source": "UOT_arctic/pace_rebuttal_remaining_v2/05_paired_cluster_bootstrap.py",
+    "source_sha256": "0619e145c9e831932b88b096882fd7085c7ec45ab2980c989f56d54a58258096",
+    "release_sha256": "f7bc24283fac01f73ad2780fcafb4f7beeb648176d6821e2a5074e7bbadd0f11"
+  },
+  "evaluation/crossfit/06_summarize_retrieval_provenance.py": {
+    "archived_source": "UOT_arctic/pace_rebuttal_remaining_v2/06_summarize_retrieval_provenance.py",
+    "source_sha256": "1220dd45350c52e41e2e7d33b6513366f304408d05ba54111e4350d886abd856",
+    "release_sha256": "ece07f1e78e8c9e2d4a7914d6c14082a783da8da23f252a7a3e96589ca1eca78"
+  },
+  "evaluation/eval_accent.py": {
+    "archived_source": "CPE_AC_release/scripts/eval_accent.py",
+    "source_sha256": "5bfcd2a7773c732a5557dad0c7669556279bb13f20c359dd0c5e75d39cabfa14",
+    "release_sha256": "ee119a37c1af5a8e7f5e81e68d06b97cfc221e80cab094c49d17555dcab2eb77"
+  },
+  "evaluation/eval_preservation.py": {
+    "archived_source": "UOT_arctic/eval_metrics_2.py",
+    "source_sha256": "7beb93d84667ad10bb11cef7dc0592bc98df4211bc7d1596f5dd19a7c4532643",
+    "release_sha256": "ecc736316f638870e987f906fd104dcb27a7333d927f9fd998a15acdbea6f710"
+  },
+  "evaluation/eval_speaker_ecapa.py": {
+    "archived_source": "UOT_arctic/eval_speaker_ecapa.py",
+    "source_sha256": "8f924ec60ca92cf7cb9116154d5d5026daf65d50f71c9080e8fc5f63f986f0b5",
+    "release_sha256": "8f924ec60ca92cf7cb9116154d5d5026daf65d50f71c9080e8fc5f63f986f0b5"
+  },
+  "extract_embeddings.py": {
+    "archived_source": "UOT_arctic/extract_embeddings.py",
+    "source_sha256": "5cdd0c80e165e0c8a64ff44390f471ef5aa31d1429883018c6a1fa836f05f5e3",
+    "release_sha256": "3c55d4dfd51e6fba945a18bce48adfb95d3686209a86b2402ce897df33b52025"
+  },
+  "hifigan/config_v1_wavlm.json": {
+    "archived_source": "UOT_arctic/hifigan/config_v1_wavlm.json",
+    "source_sha256": "73e9102dc6f6fd43d0d84d42a77a64cc1a07f4dec5a6961e214b53f4f186bc59",
+    "release_sha256": "73e9102dc6f6fd43d0d84d42a77a64cc1a07f4dec5a6961e214b53f4f186bc59"
+  },
+  "hifigan/models.py": {
+    "archived_source": "UOT_arctic/hifigan/models.py",
+    "source_sha256": "dadd482eb81f18e7fb1abe28df16f6f61f49e1e6852b3efabd2ace0c4341ee2a",
+    "release_sha256": "dadd482eb81f18e7fb1abe28df16f6f61f49e1e6852b3efabd2ace0c4341ee2a"
+  },
+  "hifigan/utils.py": {
+    "archived_source": "UOT_arctic/hifigan/utils.py",
+    "source_sha256": "4f4fcfb17da1cc186d1d303ac402d461ab4e6a72159ce6d0b1a2964e162fe709",
+    "release_sha256": "4f4fcfb17da1cc186d1d303ac402d461ab4e6a72159ce6d0b1a2964e162fe709"
+  },
+  "knnvc_utils.py": {
+    "archived_source": "UOT_arctic/knnvc_utils.py",
+    "source_sha256": "6f6f7f9253ecb987571b23ef45aa5b6f579d2fd62749d5380ff0a181a0252270",
+    "release_sha256": "6f6f7f9253ecb987571b23ef45aa5b6f579d2fd62749d5380ff0a181a0252270"
+  },
+  "learn_subspaces.py": {
+    "archived_source": "UOT_arctic/learn_subspaces.py",
+    "source_sha256": "4a6bece707f3dc51c41653c955d2fc5fb6d1b034b98d08d39b18b43608d816f3",
+    "release_sha256": "4a6bece707f3dc51c41653c955d2fc5fb6d1b034b98d08d39b18b43608d816f3"
+  },
+  "learn_subspaces_ablation.py": {
+    "archived_source": "UOT_arctic/learn_subspaces_ablation.py",
+    "source_sha256": "767701510d197f3db2fe948e2c7e6bb61be9de7d32673b664529432a1dc328ce",
+    "release_sha256": "767701510d197f3db2fe948e2c7e6bb61be9de7d32673b664529432a1dc328ce"
+  },
+  "matcher.py": {
+    "archived_source": "UOT_arctic/matcher.py",
+    "source_sha256": "588d076908a41755235dcd241d4aa2a1477abfab48503587d4c49a6df0501212",
+    "release_sha256": "af418c1fcfe922c81f006f9bd9c49149582ac8ce42cf42512c4bd9e4472179ee"
+  },
+  "prepare_fixed6_protocol.py": {
+    "archived_source": "UOT_arctic/make_l2arctic_fixed6_eval_5k.py",
+    "source_sha256": "62900ecaea0271be4816a3607e16e523f973ce12817ee1ab1deb0d4d920d5603",
+    "release_sha256": "62900ecaea0271be4816a3607e16e523f973ce12817ee1ab1deb0d4d920d5603"
+  },
+  "prepare_metadata.py": {
+    "archived_source": "UOT_arctic/make_metadata_l2arctic.py",
+    "source_sha256": "165af59a4fe9d496a707268f6d12a038b6ecb4938de7363f3c78ddb6b8b63962",
+    "release_sha256": "165af59a4fe9d496a707268f6d12a038b6ecb4938de7363f3c78ddb6b8b63962"
+  },
+  "prepare_split.py": {
+    "archived_source": "UOT_arctic/make_l2arctic_ac_splits.py",
+    "source_sha256": "e5af97ef61094fd456538c61a08a967c5be585498f16a7ec5b0f34be24387ca0",
+    "release_sha256": "e5af97ef61094fd456538c61a08a967c5be585498f16a7ec5b0f34be24387ca0"
+  },
+  "run_pace_ac.py": {
+    "archived_source": "UOT_arctic/run_spot_ac_ablation_batch_v4.py",
+    "source_sha256": "53af7374272c91038ffbd5ba43e7b68a3a2a00ba1b4ce08fb45e3138d3a1a30c",
+    "release_sha256": "840182fd27f48ec0fbf80fe60e2f161e4c6c03229bcf43d4d748974210933989"
+  },
+  "run_retrieval_provenance.py": {
+    "archived_source": "UOT_arctic/run_spot_ac_ablation_batch_v4_provenance.py",
+    "source_sha256": "be45c37f3b18f535d81ce7b313d917ac0ea6c086ede88d21277b37b0b783b8c6",
+    "release_sha256": "b27ef98b857db1ed4ebe16402d32e9f9d31adbcecbe1ef819fdda52e1e26018f"
+  },
+  "soft_refine_utils_v4.py": {
+    "archived_source": "UOT_arctic/soft_refine_utils_v4.py",
+    "source_sha256": "07a2eda957f63a0d899cede06ca87fe136dbae3b01c73e177a5121dd2b6fe8c4",
+    "release_sha256": "07a2eda957f63a0d899cede06ca87fe136dbae3b01c73e177a5121dd2b6fe8c4"
+  },
+  "uot_utils.py": {
+    "archived_source": "UOT_arctic/uot_utils.py",
+    "source_sha256": "00066ae0fc5378959afa6d83aae81899f4a26c7bf5192cb7b1ee14d6faa704c2",
+    "release_sha256": "10b5fa6cd9adf79ea5f4fe0b956c929dad4debc4d3fcffa0dac4219f14476a39"
+  },
+  "wavlm/WavLM.py": {
+    "archived_source": "UOT_arctic/wavlm/WavLM.py",
+    "source_sha256": "de2b981038102edafd88f0aa80bf1d9d0ecab8a8da83aff60f3139a58512dcf2",
+    "release_sha256": "de2b981038102edafd88f0aa80bf1d9d0ecab8a8da83aff60f3139a58512dcf2"
+  },
+  "wavlm/__init__.py": {
+    "archived_source": "UOT_arctic/wavlm/__init__.py",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "wavlm/modules.py": {
+    "archived_source": "UOT_arctic/wavlm/modules.py",
+    "source_sha256": "7a06a14a7dc95c5f65cd6b09ed126013821512489dcfec2e58bd8b544ce46656",
+    "release_sha256": "7a06a14a7dc95c5f65cd6b09ed126013821512489dcfec2e58bd8b544ce46656"
+  },
+  "evaluation/crossfit/00_prepare_eval.py": {
+    "archived_source": "UOT_arctic/pace_rebuttal_remaining_v2/00_prepare_completed_crossfit.py",
+    "source_sha256": "4eac5236cc98b85f09b3d1a9dd938ff829a684877548775a3ebfa4c8a59151c3",
+    "release_sha256": "c1f10decc468a531af0f5da4d717c2e2096f4f658d97d3cad3cb7d858e87b9e6"
+  }
+}

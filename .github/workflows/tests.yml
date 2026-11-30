@@ -1,0 +1,18 @@
+name: Lightweight CPU tests
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: bash scripts/setup.sh --cpu --dev
+      - run: .venv/bin/python -m pytest -q
+      - run: |
+          .venv/bin/python -c 'import pace_ac, torch, ot'
+          .venv/bin/python scripts/convert.py --help
+          .venv/bin/python scripts/convert_batch.py --help
+          .venv/bin/python evaluation/evaluate_all.py --help
+          .venv/bin/python scripts/audit_public.py
