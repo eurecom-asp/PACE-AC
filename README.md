@@ -1,6 +1,6 @@
 # PACE-AC: Partial Accent-Control Editing in Frozen Speech Representations for Accent Conversion
 
-Yangyang Qu, Michele Panariello, Massimiliano Todisco and Nicholas Evans · EURECOM · IEEE SLT 2026. [Paper and author record](https://www.eurecom.fr/en/publication/8985)
+Yangyang Qu, Michele Panariello, Massimiliano Todisco and Nicholas Evans · EURECOM · IEEE SLT 2026. [Paper](https://arxiv.org/abs/2609.22031) · [EURECOM record](https://www.eurecom.fr/en/publication/8985)
 
 PACE-AC edits a frozen WavLM frame sequence in an accent-predictive subspace. Unbalanced optimal transport (UOT) supplies a source edit. Nearest-neighbor frames from non-parallel target-accent references supply a second signal. Controlled fusion combines the two before a frozen HiFi-GAN synthesizes the waveform. The method requires no accent-conditioned generator training. The implementation supports CPU and CUDA, a stable log-domain solver, batch conversion and matched objective evaluation.
 

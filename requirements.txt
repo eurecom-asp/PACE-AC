@@ -8,3 +8,4 @@ pandas==2.3.3
 scikit-learn==1.7.1
 tqdm==4.67.1
 soundfile==0.13.1
+PyYAML==6.0.4

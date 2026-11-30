@@ -49,6 +49,7 @@ def main():
     u = lda.coef_.ravel()
     U_gender = unit_vec(u)[:, :1]  # (D,1)
     np.save(args.out_dir / "U_gender.npy", U_gender)
+    del Xg, Yg, lda
 
 
     Xn, Yn = load_XY(args.emb_dir, args.metadata, split="train", label_col="accent")

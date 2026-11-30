@@ -14,6 +14,7 @@ import csv
 import json
 import sys
 from pathlib import Path
+from functools import lru_cache
 from typing import Dict, Iterable, Tuple
 
 import numpy as np
@@ -203,6 +204,8 @@ def hard_retrieve_features(
     q_rank = query_seq if basis is None else query_seq @ basis.to(device)
     b_rank = matching_set if basis is None else matching_set @ basis.to(device)
     dists = fast_cosine_dist(q_rank, b_rank, device=device)
+    if dists.shape[1] < topk:
+        raise ValueError(f"Only {dists.shape[1]} reference frames remain after striding for topk={topk}. Supply more reference audio.")
     best = dists.topk(k=topk, largest=False, dim=-1)
     neigh = matching_set[best.indices].mean(dim=1)
     out_feats = query_seq + float(gamma) * (neigh - query_seq)
@@ -277,6 +280,11 @@ def main():
         if args.retrieval_space == "accent" and Pn.shape[1] == 1024:
             raise ValueError("Manuscript retrieval needs a basis [1024,r], not a square projector")
 
+    @lru_cache(maxsize=1)
+    def source_features(path):
+        # The fixed protocol groups the five targets of each source together.
+        return knn.get_features(str(path)).to(device).float().contiguous()
+
     bank_cache: Dict[str, np.ndarray] = {}
     out_pairs = args.out_root / f"pairs_{args.experiment}.csv"
     debug_rows = []
@@ -322,7 +330,7 @@ def main():
                 info = torchaudio.info(str(src_wav))
                 secs = float(info.num_frames) / float(info.sample_rate)
 
-                Z_src_t = knn.get_features(str(src_wav)).to(device).float().contiguous()
+                Z_src_t = source_features(src_wav)
                 Z_src_np = Z_src_t.detach().cpu().numpy().astype(np.float32)
 
                 Bn = load_bank(args.bank_dir, tgt_acc, bank_cache)

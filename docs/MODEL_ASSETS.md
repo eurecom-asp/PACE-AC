@@ -23,3 +23,5 @@ python scripts/check_assets.py --asset-dir assets --historical
 ```
 
 Install evaluation requirements before verifying the packaged Resemblyzer weights. Valid cache files are reused. Partial downloads are checked in temporary files and atomically installed after verification. Rebuilt assets have new fingerprints. Omit `--historical` for structural validation.
+
+The asset importer also accepts `--rebuild-from "$PACE_DATA_ROOT"` with optional device, checkpoint and work directories. A subsequent call verifies the saved local rebuild fingerprints.
