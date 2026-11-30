@@ -30,7 +30,7 @@ If you already hold an authorized copy of the historical asset archive, import i
 python scripts/download_assets.py --archive /path/to/PACE-AC-INFERENCE-ASSETS.tar.gz
 ```
 
-The demo prints conversion time and UOT status. The adjacent `.pace-ac` directory contains the configuration, hashes and per-utterance diagnostics. A corpus-wide rebuild can require substantial CPU RAM and disk space. See [installation](docs/INSTALLATION.md), [model inventory](docs/MODEL_ASSETS.md) and [data preparation](docs/DATA_PREPARATION.md).
+The demo prints conversion time and UOT status. The adjacent `.pace-ac` directory contains the configuration, hashes and per-utterance diagnostics. A corpus-wide rebuild can require substantial CPU RAM and disk space. The data guide includes a tested 24-recording alternative for a first functional conversion. See [installation](docs/INSTALLATION.md), [model inventory](docs/MODEL_ASSETS.md) and [data preparation](docs/DATA_PREPARATION.md).
 
 ## Convert your own audio
 

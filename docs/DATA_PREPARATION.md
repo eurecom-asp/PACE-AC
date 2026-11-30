@@ -25,3 +25,19 @@ python scripts/extract_embeddings.py --metadata data/rebuild/training_only.csv -
 python scripts/learn_subspaces.py --metadata data/rebuild/training_only.csv --embedding-dir data/frames --output-dir assets/subspaces
 python scripts/build_banks.py --metadata data/rebuild/training_only.csv --data-root "$PACE_DATA_ROOT" --output-dir assets/banks --device cpu --strict
 ```
+
+## Small first conversion without a prebuilt archive
+
+For a functional demo on a CPU machine, use one authorized training utterance per speaker. With the 24-speaker corpus used in validation, this produced 80 retained frames per accent. It does not reproduce the archived 50,000-frame banks. Use distinct directories to preserve both versions.
+
+```bash
+python scripts/prepare_l2arctic.py --data-root "$PACE_DATA_ROOT" --output data/metadata.csv
+python - <<'PY'
+import pandas as pd
+metadata = pd.read_csv("data/metadata.csv")
+training = metadata.loc[metadata["split"] == "train"]
+training.groupby("speaker", sort=False).head(1).to_csv("data/demo-train.csv", index=False)
+PY
+python scripts/rebuild_assets.py --data-root "$PACE_DATA_ROOT" --metadata data/demo-train.csv --work-dir data/demo-work --asset-dir data/demo-assets --device cpu
+PACE_ASSET_DIR=data/demo-assets bash scripts/run_demo.sh /path/to/source.wav outputs/small-demo.wav
+```
