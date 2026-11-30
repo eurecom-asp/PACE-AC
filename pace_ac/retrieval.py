@@ -14,7 +14,15 @@ from torch import Tensor
 from hifigan.models import Generator as HiFiGAN
 from hifigan.utils import AttrDict
 from wavlm.WavLM import WavLM
-from knnvc_utils import generate_matrix_from_index
+import numpy as np
+
+
+def generate_matrix_from_index(index: int, length: int = 25) -> np.ndarray:
+    """Return a one-hot vector selecting an encoder layer."""
+    vec = np.zeros(length, dtype=float)
+    if 0 <= index < length:
+        vec[index] = 1.0
+    return vec
 
 
 def _safe_loudness_db(wav_1d: torch.Tensor, sr: int) -> float:

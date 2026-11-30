@@ -78,7 +78,7 @@ def main():
         if a.embedding_dir is None:
             a.embedding_dir = out / "embeddings"
             run(
-                "extract_embeddings.py",
+                "scripts/extract_embeddings.py",
                 "--metadata",
                 a.metadata,
                 "--wav_root",
@@ -180,7 +180,7 @@ def main():
         settings = [r for r in settings if r[0] in a.only]
     for name, mode, alpha, gamma, profile, space, solver in settings:
         run(
-            "run_pace_ac.py",
+            "pace_ac/runner.py",
             "--profile",
             profile,
             "--uot-solver",

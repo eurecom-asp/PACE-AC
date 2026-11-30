@@ -9,11 +9,9 @@ import re
 import sys
 from pathlib import Path
 
-import numpy as np
 import torch
 import torchaudio
 from wavlm.WavLM import WavLM, WavLMConfig
-from matcher import KNeighborsVC
 
 
 from hifigan.models import Generator as HiFiGAN
@@ -59,12 +57,7 @@ def _save_with_limiter(y: torch.Tensor, sr: int, out_path: Path, target_db=-1.0)
 
 def build_wavlm(device: torch.device):
     """Load the local WavLM-Large checkpoint and its embedded configuration."""
-    ROOT = Path(__file__).resolve().parent  # .../UOT_VCTK_new/..
-    if str(ROOT) not in sys.path:
-        sys.path.insert(0, str(ROOT))
-
-
-    from wavlm.WavLM import WavLM, WavLMConfig
+    from pace_ac.assets import ROOT
 
     ckpt = Path(os.environ.get("PACE_WAVLM_CKPT", str(ROOT / "checkpoints" / "WavLM-Large.pt")))
     if not ckpt.is_file():

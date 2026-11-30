@@ -1,37 +1,47 @@
-# Reproducibility and version provenance
+# Reproducibility
 
-This record describes the RC2 source lineage and two distinct editing profiles. Do not attach the published numerical results to the manuscript-specification profile without running and verifying it.
+## Fixed protocols
 
-## Historical V4 profile
+Point `PACE_DATA_ROOT` at the directory containing the speaker folders. The full fixed6 manifest maps 1,000 sources to five alternative accents (5,000 pairs). The sweep uses 300 sources (1,500 pairs). Use the committed jobs in their original order. Keep the model hashes, asset hashes, profile, solver and evaluation version with each result. A local rebuild produces a distinct asset set. [Full protocol](../protocols/jobs_full.csv) · [Sweep protocol](../protocols/jobs_sweep.csv) · [Model and data preparation](DATA_AND_MODELS.md)
 
-The archived runner `run_spot_ac_ablation_batch_v4.py` calls `selective_uot_align` and then `hard_retrieve_features`. The historical cost is `ot.dist(..., metric="sqeuclidean") ** 2`; with the default POT metric this is fourth-power Euclidean distance. Source and bank are strided by 5 for Stage 1. The transport plan maps to a full-dimensional barycenter, interpolated to the original source length. The difference is projected with `U @ U.T` and added with alpha. Stage 2 subsamples the bank by `match_stride=5`, resizes the edited sequence to the source duration in frames (linear interpolation, `align_corners=False`), computes full WavLM-space cosine distances, averages top-k original vectors and calculates `query + gamma*(mean-query)`. Synthesis uses the local archived WavLM-Large layer 6 and prematched HiFi-GAN, followed by peak normalization to -1 dBFS. The original source feature extractor uses no VAD by default in conversion/bank construction. The original bank selector uses feature L2 norm, a per-utterance random sample capped at 20, and per-label reservoir sampling seeded with 1234.
+```bash
+bash reproduction/reproduce_main.sh --data-root "$PACE_DATA_ROOT" --device cuda:0
+bash reproduction/reproduce_ablation.sh --data-root "$PACE_DATA_ROOT" --device cuda:0
+bash reproduction/reproduce_gamma_sweep.sh --data-root "$PACE_DATA_ROOT" --device cuda:0
+bash reproduction/reproduce_solver_comparison.sh --data-root "$PACE_DATA_ROOT" --device cuda:0
+```
 
-The August four-fold locked configuration confirms alpha=.4, gamma=.7, topk=4, reg=.01, reg_m=.1, strides=5, q=.25 and cap=50k. All 5,000 fold conversions were newly generated, with fold counts 1230/1250/1250/1270; no skips/failures. This establishes a historical configuration, not equivalence to the latest manuscript.
+Main covers Stage 1 alone, controlled fusion, Stage 2 alone, reference replacement and original-WavLM retrieval in the manuscript specification. Use `--only controlled_fusion` for one operating point, `--uot-solver legacy` for historical solver behavior, or `--max-jobs 1` for an entry-point check. The ablation suite also includes historical full-space **Stage 1** UOT. The gamma sweep uses 0.3, 0.5 and 0.7. Give each run a fresh output directory and score it separately. [Evaluation](EVALUATION.md)
 
-The April default 5k folder has a later run record that selects the no-gender-decorrelation basis but **skips all 5,000 existing files**. It does not establish the basis used to generate those files. The August audit's archived merged table lists WER=.160348, CER=.083008, STOI=.802013, ECAPA similarity=.582669, and target accuracy=.3896 for `full__topk4__g0p7__a0p4`, matching the paper's rounded controlled-fusion row. The individual April summary later collected in the evidence reports WER=.158582, CER=.081834, STOI=.802013, ECAPA=.582812, Resemblyzer=.800261, target accuracy=.3896. The differences in WER/CER and basis provenance remain unresolved. The paper's reported SECS=.583 matches ECAPA, not the available Resemblyzer value. Plotting code in the archive maps `spk_spksim_mean` to SECS.
+## Speaker-disjoint evaluation
 
-The archived V4 `full_space_uot` branch changes **Stage 1** to unprojected transport/update, not Stage 2 ranking. Its historical alpha=.6 operating point is not the same ablation as the manuscript's "Original WavLM retrieval". Both are explicitly distinguished in the public launcher.
+```bash
+bash reproduction/reproduce_speaker_disjoint.sh --data-root "$PACE_DATA_ROOT" --device cuda:0
+```
 
-## Manuscript-specification profile
+Each of the four folds holds out six speakers and fits the basis and banks on the other 18. The fold sizes are 1,230, 1,250, 1,250 and 1,270 pairs. The workflow retains no-edit resynthesis and retrieval-source provenance. For complete scoring, install the evaluation dependencies, download all evaluation weights, and supply corpus transcripts or use `--transcript-dir` to point to fold transcript JSONL files. The secondary Whisper-small utterance classifier is cross-fitted by speaker. Paired bootstrap comparisons resample speaker clusters 10,000 times. Existing metadata and embeddings can be passed via `--metadata` and `--embedding-dir`. [Fold manifests](../protocols/crossfit)
 
-The September 19 manuscript and September 28 LaTeX source describe alpha=1, gamma=.7, k=4, squared Euclidean projected-space UOT cost, and accent-space cosine retrieval with full-vector gathering. This implementation changes only these explicit mathematical/parameter choices, preserving the original backend and duration handling. It defaults to no additional striding (the manuscript states a 50k bank but does not state the V4 match/downsample strides); users may explicitly choose strides to test a computational approximation. The four-dimensional basis is retained from the historical configuration. The manuscript describes frame-level standardized PLS and does not specify gender-direction removal; use `--layer 6 --frame-level` and `learn_subspaces_ablation.py --no_gender_decorrelation` when constructing a manuscript-style basis. Neither this basis nor this profile has been verified against the reported tables.
+## Implementation differences
 
-The older archived CPE-AC release README already states alpha=1, but its runner still ranks full-dimensional vectors. Its nested runnable dependency files were not in the supplied archive. It cannot resolve the above inconsistencies.
+| Setting | Validated historical-v4 implementation | Manuscript specification |
+|---|---|---|
+| Stage 1 gain and cost | Alpha 0.4. The code squares the projected squared-Euclidean distance again. | Alpha 1.0 and squared Euclidean distance. |
+| Stage 2 retrieval | Full WavLM-space cosine ranking and full-vector gathering. | Accent-space ranking and full-vector gathering. |
+| Striding | Independent Stage 1 downsample and Stage 2 matching stride, both 5. | The text does not specify these strides. The research profile sets both to 1. |
+| Basis fitting | Frame standardization, PLS-DA, QR, gender-direction removal and QR. Inference uses raw features. | Gender-direction removal is unspecified. An optional [ablation fitter](../reproduction/fit_subspace_ablation.py) accepts `--no_gender_decorrelation`. |
 
-## Fitting artifacts
+Both profiles use WavLM-Large layer 6, 1,024 features, a rank-4 basis, top-k 4, gamma 0.7 and UOT regularizers 0.01 and 0.1. The log-domain solver retains the original entropy objective, mass normalization, 1,000-iteration cap, tolerance 1e-6 and barycentric epsilon 1e-8. Legacy retains the behavior of POT 0.9.3 after numerical failure. The manuscript profile and stabilized POT solver remain explicit research options. Results from the historical configuration do not establish performance for the manuscript profile. [Default configuration](../configs/default.yaml) · [Historical parameters](../configs/historical-v4.json) · [Manuscript parameters](../configs/manuscript.json)
 
-The archived `learn_subspaces.py` fits shrinkage LDA (`solver=lsqr`, `shrinkage=auto`) for the gender direction, StandardScaler followed by PLS with one-hot accent labels, QR, gender-direction removal and QR. It applies the fitted basis to raw representations during inference. The older `extract_embeddings.py` actually takes the final WavLM layer by default and stores temporal block averages. Earlier launchers specify 0.5 s blocks and hops. The original `emb_l2` files and generation log were not included; their exact provenance remains unresolved. The release extractor supports explicit layer and frame-level options and disallows silent random-backbone fallback; the model loader refuses missing model weights. These are safety/portability fixes, not a claim that new feature extraction exactly regenerates the archived basis.
+The fixed6 validation locked the archived dev basis. A later historical command selected a basis without gender decorrelation and skipped all 5,000 existing WAVs, leaving their original basis unresolved. Earlier embedding launchers also used temporal block averages. The release rebuild uses layer-6 frames. Original fit ordering and evaluation overlap in the historical bank are unresolved.
 
-## Evidence available at initial RC assembly
+The August merged row reports WER 16.0348%, CER 8.3008%, STOI 0.802013, ECAPA 0.582669, Resemblyzer 0.800261 and target accuracy 38.96%. April summaries differ in WER and CER. The published SECS of 0.583 rounds to the archived ECAPA score, although the manuscript names Resemblyzer. The original April accent evaluator revision is unknown. [Matched release results](VALIDATION.md)
 
-The statements below describe the initial source-only archive. The final asset registry and validation report supersede those availability and verification statements.
+## External baselines
 
-- Original full training metadata/split ordering, exact embedding-generation log, large target banks, original WavLM/HiFi-GAN checkpoint hashes and audio were not supplied. Use exact original artifacts for reproduction; regenerate only as a separate experiment.
-- Historical accent evaluator path now contains unrelated accent-identification plotting code; it is deliberately not copied. The clean CPE-AC classifier evaluator and the August crossfit evaluator are supplied, using the verified classifier ID and revision. The April evaluator's exact batching/preprocessing cannot be asserted identical.
-- Historical package freeze contains NumPy 2.2.6 together with SciPy 1.10.1 and POT 0.9.3. The release pins NumPy 1.26.4 as a compatibility choice, not a claim of an exact original environment.
-- No DART/MLV model implementations/checkpoints were present; this is the PACE method repository, not a full release of external baseline training.
-- Unit tests and CLI checks are not a waveform or 5k reproduction. Before claiming numerical reproduction, run a small conversion with the original weights/banks, then compare the verified operating points and resolve manuscript/source discrepancies. Confirm paper-specific licensing and dataset sharing rights before public distribution.
+Archived DART and MLV summaries each cover 4,000 pairs. Their exact training configurations, checkpoints and end-to-end generation could not be tied to the archived outputs. Their historical results use a different denominator from the 5,000-pair PACE-AC validation.
 
-## Provenance mapping
+The optional protocol generator accepts a new source pool and writes dataset-relative jobs tables and a sampling summary. Published results use the committed manifests. [Protocol generator](../reproduction/prepare_fixed6_protocol.py)
 
-`source_map.json` lists archived source-relative names and SHA256 hashes of the originals and release files. The public protocol CSVs preserve original row order and utterance IDs, with private paths converted to dataset-relative paths. `protocols/` contains no audio or transcripts. The original basis arrays and unredacted experiment evidence are distributed separately to the author, not in this public candidate.
+## Deriving source lists
+
+For either jobs CSV, keep the first row for each source in original order. The original source-key columns are speaker (`src_spk`), speaker plus slash plus the filename stem, accent (`src_acc`), and `wav_rel`. The earlier diagnostic uses the first evaluated source per speaker and all five targets. Sort by source accent, speaker, and target to recover its original ordering. The committed fold manifests and speaker labels are preserved; their redistribution scope awaits institutional review.

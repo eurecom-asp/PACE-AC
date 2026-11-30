@@ -53,7 +53,7 @@ def sample_keys_balanced(df_keys: pd.DataFrame, accents: List[str], total_keys: 
     return out.sort_values(["src_acc_norm", "src_spk", "utt_id"]).reset_index(drop=True)
 
 
-def build_jobs(selected: pd.DataFrame, accents: List[str], wav_root: Path) -> pd.DataFrame:
+def build_jobs(selected: pd.DataFrame, accents: List[str]) -> pd.DataFrame:
     rows = []
     for _, r in selected.iterrows():
         src_acc = r["src_acc_norm"]
@@ -61,11 +61,9 @@ def build_jobs(selected: pd.DataFrame, accents: List[str], wav_root: Path) -> pd
             if tgt_acc == src_acc:
                 continue
             wav_rel = str(r["wav_rel"])
-            p = Path(wav_rel)
-            src_wav = p if p.is_absolute() else (wav_root / p)
             rows.append(
                 {
-                    "src_wav": str(src_wav.resolve()),
+                    "src_wav": wav_rel,
                     "tgt_acc": tgt_acc,
                     "src_acc": src_acc,
                     "utt_id": norm_utt_id(r["utt_id"]),
@@ -111,12 +109,22 @@ def main():
     else:
         col_wav = pick_col(df, ["wav_rel", "src_wav", "wav_path", "path"])
 
+    root = args.wav_root.absolute()
+
+    def relative_audio(value):
+        source = Path(value)
+        if source.is_absolute():
+            source = source.relative_to(root)
+        if ".." in source.parts:
+            raise ValueError(f"Audio path leaves the corpus directory: {source}")
+        return source.as_posix()
+
     work = pd.DataFrame(
         {
             "src_spk": df[col_spk].astype(str),
             "utt_id": df[col_utt].astype(str),
             "src_acc_norm": df[col_acc].map(norm_acc),
-            "wav_rel": df[col_wav].astype(str),
+            "wav_rel": df[col_wav].astype(str).map(relative_audio),
         }
     )
     accents = [norm_acc(a) for a in args.accents]
@@ -130,13 +138,9 @@ def main():
     selected_full = sample_keys_balanced(df_keys, accents, args.total_keys_full, args.seed)
     selected_sweep = sample_keys_balanced(df_keys, accents, args.total_keys_sweep, args.seed + 1)
 
-    pairs_full = build_jobs(selected_full, accents, args.wav_root)
-    pairs_sweep = build_jobs(selected_sweep, accents, args.wav_root)
+    pairs_full = build_jobs(selected_full, accents)
+    pairs_sweep = build_jobs(selected_sweep, accents)
 
-    selected_full.to_csv(out_dir / "selected_source_keys_full.csv", index=False)
-    selected_sweep.to_csv(out_dir / "selected_source_keys_sweep.csv", index=False)
-    pairs_full.to_csv(out_dir / "pairs_full.csv", index=False)
-    pairs_sweep.to_csv(out_dir / "pairs_sweep.csv", index=False)
     pairs_full.to_csv(out_dir / "jobs_full.csv", index=False)
     pairs_sweep.to_csv(out_dir / "jobs_sweep.csv", index=False)
 

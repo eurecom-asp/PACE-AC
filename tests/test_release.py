@@ -142,7 +142,7 @@ def test_resume_verifies_config_input_bank_and_output(tmp_path, monkeypatch):
 
 
 def test_resample_stereo(tmp_path):
-    from extract_embeddings import load_wav_any
+    from scripts.extract_embeddings import load_wav_any
 
     path = tmp_path / "test.wav"
     torchaudio.save(
@@ -183,7 +183,7 @@ def test_report_keeps_failed_denominator(tmp_path):
 
 
 def test_configuration_matches_solver_constants():
-    from uot_solvers import TOL, MAX_ITER, EPS
+    from pace_ac.solvers import TOL, MAX_ITER, EPS
 
     config = pipe.defaults()
     assert (

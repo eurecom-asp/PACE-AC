@@ -5,7 +5,6 @@ __pycache__/
 outputs/
 artifacts/
 data/
-models/*.pt
 wavlm/*.pt
 *.ckpt
 *.pth
@@ -19,8 +18,7 @@ pretrained_models/
 *.egg-info/
 build/
 dist/
-checkpoints/*
-!checkpoints/README.md
+checkpoints/
 *.pt
 *.safetensors
 *.jsonl

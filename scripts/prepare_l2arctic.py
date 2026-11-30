@@ -22,8 +22,8 @@ def main():
     a = p.parse_args()
     with (ROOT / "protocols/speakers.csv").open() as f:
         speakers = list(csv.DictReader(f))
-    with (ROOT / "protocols/selected_source_keys_full.csv").open() as f:
-        held = {r["utt_id"] for r in csv.DictReader(f)}
+    with (ROOT / "protocols/jobs_full.csv").open() as f:
+        held = {r["wav_rel"] for r in csv.DictReader(f)}
     rows = []
     for speaker in speakers:
         folder = a.data_root / speaker["speaker"] / "wav"
@@ -34,7 +34,7 @@ def main():
                     **speaker,
                     utt_id=key,
                     path=wav.relative_to(a.data_root).as_posix(),
-                    split="test" if key in held else "train",
+                    split="test" if wav.relative_to(a.data_root).as_posix() in held else "train",
                 )
             )
     if not rows:

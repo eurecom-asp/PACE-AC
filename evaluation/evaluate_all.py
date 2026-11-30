@@ -89,7 +89,7 @@ def main():
         subprocess.run(
             [
                 sys.executable,
-                str(ROOT / "evaluation/evaluate_diagnostic.py"),
+                str(ROOT / "evaluation/score_pairs.py"),
                 "--runs-root",
                 str(runs),
                 "--arms",
