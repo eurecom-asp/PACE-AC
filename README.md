@@ -11,7 +11,6 @@ Yangyang Qu · Michele Panariello · Massimiliano Todisco · Nicholas Evans
 [![Paper on arXiv](https://img.shields.io/badge/arXiv-2609.22031-b31b1b?style=flat)](https://arxiv.org/abs/2609.22031)
 [![EURECOM publication](https://img.shields.io/badge/EURECOM-Publication-24598a?style=flat)](https://www.eurecom.fr/en/publication/8985)
 [![Python 3.10](https://img.shields.io/badge/Python-3.10-3776ab?style=flat)](https://www.python.org/downloads/release/python-3100/)
-[![Lightweight CPU tests](https://github.com/eurecom-asp/PACE-AC/actions/workflows/tests.yml/badge.svg)](https://github.com/eurecom-asp/PACE-AC/actions/workflows/tests.yml)
 
 </div>
 
@@ -64,16 +63,6 @@ bash reproduction/reproduce_main.sh --data-root "$PACE_DATA_ROOT" --device cuda:
 
 The main suite runs the fixed operating points. For ablations, the gamma sweep, four-fold speaker-disjoint evaluation, historical solver settings and scoring, see [Reproducibility](docs/REPRODUCIBILITY.md) and [Evaluation](docs/EVALUATION.md).
 
-## Results
-
-**Matched validation on the full 5,000-pair protocol.** Both solvers used the same recordings, frozen models and archived dev basis.
-
-| Solver | WER | CER | STOI | ECAPA | Resemblyzer | Target accuracy | UOT convergence |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Legacy | 16.10% | 8.40% | 0.8020 | 0.5557 | 0.8003 | 39.08% | 0/5000 |
-| Log-domain (default) | 16.06% | 8.35% | 0.8020 | 0.5558 | 0.8004 | 38.94% | 5000/5000 |
-
-Log-domain UOT converged on every pair, with conversion metrics close to the legacy run. Exact reproduction of the published tables remains unconfirmed. [Validation](docs/VALIDATION.md) · [Implementation differences](docs/REPRODUCIBILITY.md#implementation-differences)
 
 ## Citation
 
