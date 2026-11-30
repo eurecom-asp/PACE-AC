@@ -6,7 +6,7 @@
 
 Yangyang Qu · Michele Panariello · Massimiliano Todisco · Nicholas Evans
 
-**EURECOM · IEEE SLT 2026**
+**IEEE SLT 2026**
 
 [![Paper on arXiv](https://img.shields.io/badge/arXiv-2609.22031-b31b1b?style=flat)](https://arxiv.org/abs/2609.22031)
 [![EURECOM publication](https://img.shields.io/badge/EURECOM-Publication-24598a?style=flat)](https://www.eurecom.fr/en/publication/8985)
