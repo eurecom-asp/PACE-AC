@@ -1,5 +1,9 @@
 # Changelog
 
+## Full fixed6 validation
+
+- Added matched 5,000-pair results for each solver, target-specific metrics, waveform comparisons and explicit historical provenance.
+
 ## SLT 2026 public release preparation
 
 - Based on the SHA256-verified RC2 archive. Added portable installation, checkpoint verification, local asset import and reconstruction, single and batch inference, evaluation exports and fixed-protocol entry points.

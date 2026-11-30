@@ -1,3 +1,7 @@
+# Release validation
+
+The full fixed6 experiment and the earlier 120-pair diagnostic have separate evidence. The engineering checks include 25 original tests and 18 release tests. All 28 archived paired speaker-cluster bootstrap rows were recomputed using 10,000 resamples on the original fold scores and matched numerically. The hosted GitHub workflow awaits publication. [Full fixed6 results](FIXED6_VALIDATION.md)
+
 # Release candidate validation
 
 On 30 November 2026 the numerical release candidate passed 25 unit tests, including the real POT backend, historical output regression, a scalar analytic low-mass solution, subspace preservation and explicit failure-policy checks. We ran the fixed 120-pair manifest on one H200 NVL MIG instance. Historical legacy emitted 120 WAVs with 120 numerical failures. POT stabilized rejected 120 failed alignments. Historical and manuscript log-domain completed 120 converged alignments each. Stage 2 alone generated 120 control WAVs.

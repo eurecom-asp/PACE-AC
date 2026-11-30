@@ -85,9 +85,13 @@ Install evaluation dependencies with the setup script's `--evaluation` option an
 | Evidence | Pairs | WER | CER | STOI | ECAPA | Resemblyzer | Target accuracy |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Archived August merged table, historical operating point | 5,000 | 16.03% | 8.30% | .8020 | .5827 | .8003 | 38.96% |
+| Fixed6 validation, legacy · locked dev basis | 5000 | 16.10% | 8.40% | 0.8020 | 0.5557 | 0.8003 | 1954/5000 |
+| Fixed6 validation, recommended · locked dev basis | 5000 | 16.06% | 8.35% | 0.8020 | 0.5558 | 0.8004 | 1947/5000 |
 | RC2 diagnostic, legacy | 120 | 14.30% | 5.68% | .7938 | .5473 | .7991 | 55/120 |
 | RC2 diagnostic, log-domain | 120 | 14.13% | 5.76% | .7938 | .5477 | .7996 | 55/120 |
 | RC2 diagnostic, Stage 2 alone | 120 | 14.04% | 5.69% | .7937 | .5475 | .7997 | 54/120 |
+
+The fixed6 validation uses the same protocol and the same locked dev basis for both solvers. [Full diagnostics and runtimes](docs/FIXED6_VALIDATION.md)
 
 All 120 diagnostic log-domain solves converged. The legacy backend returned waveforms after numerical failure on all 120. POT stabilized rejected all 120. The paper's reported SECS of .583 agrees after rounding with the archived ECAPA score. The manuscript names Resemblyzer. The original final basis and the identity of every historical evaluator binary remain unresolved. [Validation](docs/VALIDATION.md)
 
