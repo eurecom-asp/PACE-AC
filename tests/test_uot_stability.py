@@ -2,8 +2,8 @@ import warnings
 import numpy as np
 import pytest
 import ot
-from uot_solvers import AlignmentFailure, empty_diagnostics, solve
-from uot_utils import selective_uot_align
+from pace_ac.solvers import AlignmentFailure, empty_diagnostics, solve
+from pace_ac.transport import selective_uot_align
 
 
 def problem(cost, solver, vals=None):
@@ -130,7 +130,7 @@ def test_runner_failure_policy(
     import sys
     from types import SimpleNamespace
     import torch
-    import run_pace_ac as app
+    from pace_ac import runner as app
 
     manifest = tmp_path / "jobs.csv"
     manifest.write_text(
@@ -140,7 +140,7 @@ def test_runner_failure_policy(
     np.save(basis, np.eye(1024, 1, dtype="f"))
     output = tmp_path / "out"
     argv = [
-        "run_pace_ac.py",
+        "pace_ac/runner.py",
         "--profile",
         "historical-v4",
         "--experiment",

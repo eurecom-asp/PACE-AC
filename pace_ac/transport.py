@@ -43,7 +43,7 @@ def uot_barycentric(
     a = np.full(Zq.shape[0], 1.0 / max(1, Zq.shape[0]), dtype=np.float32)
     b = np.full(Zm.shape[0], 1.0 / max(1, Zm.shape[0]), dtype=np.float32)
     if diagnostics is not None or solver != "legacy":
-        from uot_solvers import solve
+        from pace_ac.solvers import solve
         return solve(C, a, b, Ys, reg, reg_m, solver,
                      diagnostics if diagnostics is not None else {}, device)
     gamma = ot.unbalanced.sinkhorn_unbalanced(a, b, C, reg=reg, reg_m=reg_m)  # (N1,N2)

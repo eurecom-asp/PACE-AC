@@ -9,10 +9,10 @@ from scipy.spatial.distance import cdist
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from uot_utils import selective_uot_align, uot_barycentric
-from run_pace_ac import hard_retrieve_features, maybe_resample_features, parse_args
-from matcher import fast_cosine_dist
-from build_banks import Reservoir, select_frames_for_bank
+from pace_ac.transport import selective_uot_align, uot_barycentric
+from pace_ac.runner import hard_retrieve_features, maybe_resample_features, parse_args
+from pace_ac.retrieval import fast_cosine_dist
+from scripts.build_banks import Reservoir, select_frames_for_bank
 
 @pytest.mark.parametrize("gamma", [0.,.7,1.])
 def test_legacy_retrieval(gamma):
@@ -75,5 +75,5 @@ def test_protocol_exact_partition():
 
 @pytest.mark.parametrize("profile,alpha,space,stride",[("historical-v4",.4,"full",5),("manuscript",1.,"accent",1)])
 def test_explicit_profiles(monkeypatch,profile,alpha,space,stride):
-    monkeypatch.setattr(sys,"argv",["run_pace_ac.py","--profile",profile,"--experiment","full","--jobs_csv","a.csv","--bank_dir","b","--out_root","o","--U_nat","u.npy"])
+    monkeypatch.setattr(sys,"argv",["pace_ac/runner.py","--profile",profile,"--experiment","full","--jobs_csv","a.csv","--bank_dir","b","--out_root","o","--U_nat","u.npy"])
     a=parse_args();assert (a.alpha_n,a.retrieval_space,a.downsample,a.match_stride)==(alpha,space,stride,stride)

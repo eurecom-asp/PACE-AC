@@ -3,29 +3,30 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import os
 import argparse
 import time
 import resource
-from uot_solvers import AlignmentFailure, empty_diagnostics
-from uot_options import add_solver_options
+from pace_ac.runner import iter_jobs, load_bank, maybe_resample_features
+from pace_ac.solvers import AlignmentFailure, empty_diagnostics
+from pace_ac.cli import add_solver_options
 import csv
 import json
-import sys
-from pathlib import Path
-from typing import Dict, Iterable, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 import torchaudio
 
-from convert_with_vocoder import build_hifigan, build_wavlm, _save_with_limiter
-from matcher import KNeighborsVC, fast_cosine_dist
-from soft_refine_utils_v4 import soft_residual_refine
-from uot_utils import selective_uot_align
+from pace_ac.synthesis import build_hifigan, build_wavlm, _save_with_limiter
+from pace_ac.retrieval import KNeighborsVC, fast_cosine_dist
+from pace_ac.transport import selective_uot_align
 
-SMOOTH_KERNEL = [1.0, 2.0, 3.0, 2.0, 1.0]
 
 
 def parse_args():
@@ -40,9 +41,6 @@ def parse_args():
             "no_uot",
             "no_knn",
             "full_space_uot",
-            "soft_residual",
-            "soft_residual_smooth",
-            "full_space_soft",
         ],
     )
     ap.add_argument("--jobs_csv", type=Path, required=True)
@@ -60,37 +58,6 @@ def parse_args():
     ap.add_argument("--topk", type=int, default=6)
     ap.add_argument("--hard_blend_gamma", type=float, default=1.0)
 
-    # soft refinement knobs
-    ap.add_argument("--soft_beta", type=float, default=0.5)
-    ap.add_argument("--soft_cand_k", type=int, default=2)
-    ap.add_argument("--soft_tau", type=float, default=0.25)
-    ap.add_argument("--soft_lambda_ac", type=float, default=1.5)
-    ap.add_argument("--soft_lambda_orth", type=float, default=0.01)
-    ap.add_argument("--soft_query_chunk", type=int, default=128)
-
-    ap.add_argument(
-        "--soft_gate_mode",
-        type=str,
-        default="none",
-        choices=["entropy", "none", "floor", "floor_power"],
-    )
-    ap.add_argument("--soft_gate_floor", type=float, default=0.0)
-    ap.add_argument("--soft_entropy_power", type=float, default=1.0)
-
-    ap.add_argument(
-        "--soft_projector_mode",
-        type=str,
-        default="accent",
-        choices=["accent", "identity"],
-    )
-    ap.add_argument(
-        "--soft_rank_mode",
-        type=str,
-        default="full",
-        choices=["full", "accent", "mixed"],
-    )
-    ap.add_argument("--soft_rank_mix", type=float, default=0.7)
-
     ap.add_argument("--hifigan_ckpt", type=Path, required=True)
     ap.add_argument("--hifigan_cfg", type=Path, required=True)
     ap.add_argument("--device", type=str, default="cuda")
@@ -103,40 +70,17 @@ def parse_args():
     return ap.parse_args()
 
 
-def iter_jobs(csv_path: Path) -> Iterable[dict]:
-    with csv_path.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if row:
-                yield row
-
-
-def load_bank(bank_dir: Path, tgt_acc: str, cache: Dict[str, np.ndarray]) -> np.ndarray:
-    if tgt_acc in cache:
-        return cache[tgt_acc]
-    candidates = []
-    candidates.extend(sorted(bank_dir.glob(f"bank_nat_{tgt_acc}.npy")))
-    candidates.extend(sorted(bank_dir.glob(f"bank_*_{tgt_acc}.npy")))
-    if not candidates:
-        raise FileNotFoundError(f"No bank file found for tgt_acc={tgt_acc} under {bank_dir}")
-    arr = np.load(candidates[0]).astype(np.float32)
-    if arr.ndim != 2:
-        raise RuntimeError(f"bank file has invalid shape: {candidates[0]} -> {arr.shape}")
-    cache[tgt_acc] = arr
-    return arr
-
-
 def maybe_uot(Z_np: np.ndarray, Bn: np.ndarray, Pn: np.ndarray | None, args, diagnostics=None, device="cpu") -> np.ndarray:
     if args.experiment == "no_uot":
         return Z_np
-    if args.experiment in {"full", "no_knn", "soft_residual", "soft_residual_smooth"}:
+    if args.experiment in {"full", "no_knn"}:
         return selective_uot_align(
             Z_np, Bn, Pn,
             reg=args.reg, reg_m=args.reg_m,
             solver=args.uot_solver, diagnostics=diagnostics, device=device,
             downsample=args.downsample, alpha=args.alpha_n
         )
-    if args.experiment in {"full_space_uot", "full_space_soft"}:
+    if args.experiment == "full_space_uot":
         return selective_uot_align(
             Z_np, Bn, None,
             reg=args.reg, reg_m=args.reg_m,
@@ -144,20 +88,6 @@ def maybe_uot(Z_np: np.ndarray, Bn: np.ndarray, Pn: np.ndarray | None, args, dia
             downsample=args.downsample, alpha=args.alpha_n
         )
     raise ValueError(args.experiment)
-
-
-def maybe_resample_features(query_seq: torch.Tensor, target_duration: float, sr: int, hop_length: int) -> torch.Tensor:
-    target_samples = int(target_duration * sr)
-    target_frames = target_samples / float(hop_length)
-    scale_factor = target_frames / float(query_seq.shape[0])
-    if scale_factor > 0:
-        query_seq = F.interpolate(
-            query_seq.T.unsqueeze(0),
-            scale_factor=scale_factor,
-            mode="linear",
-            align_corners=False,
-        ).squeeze(0).T
-    return query_seq
 
 
 
@@ -418,33 +348,6 @@ def hard_retrieve_features(
     return out_feats, debug
 
 
-@torch.inference_mode()
-def run_soft_refine(Z_src_t, Z_edit_t, Bn, Pn, device, args, use_smoothing: bool, projector_mode: str):
-    M_t = torch.from_numpy(Bn[:: max(1, args.match_stride)]).float().to(device)
-    kernel = SMOOTH_KERNEL if use_smoothing else None
-    out, debug = soft_residual_refine(
-        src_feats=Z_src_t,
-        edit_feats=Z_edit_t,
-        bank_feats=M_t,
-        U_or_P_ac=torch.from_numpy(Pn).float().to(device) if Pn is not None else None,
-        beta=args.soft_beta,
-        cand_k=args.soft_cand_k,
-        lambda_ac=args.soft_lambda_ac,
-        lambda_orth=args.soft_lambda_orth,
-        gate_mode=args.soft_gate_mode,
-        gate_floor=args.soft_gate_floor,
-        entropy_power=args.soft_entropy_power,
-        projector_mode=projector_mode,
-        rank_mode=args.soft_rank_mode,
-        rank_mix=args.soft_rank_mix,
-        smooth_kernel=kernel,
-        query_chunk=args.soft_query_chunk,
-        softmax_temp=args.soft_tau,
-        return_debug=True,
-    )
-    return out, debug
-
-
 def main():
     args = parse_args()
     print("[V4-ARGS]")
@@ -453,13 +356,6 @@ def main():
         "alpha_n": args.alpha_n,
         "topk": args.topk,
         "hard_blend_gamma": args.hard_blend_gamma,
-        "soft_beta": args.soft_beta,
-        "soft_cand_k": args.soft_cand_k,
-        "soft_tau": args.soft_tau,
-        "soft_gate_mode": args.soft_gate_mode,
-        "soft_projector_mode": args.soft_projector_mode,
-        "soft_rank_mode": args.soft_rank_mode,
-        "soft_rank_mix": args.soft_rank_mix,
     }, indent=2))
 
     args.out_root.mkdir(parents=True, exist_ok=True)
@@ -544,30 +440,6 @@ def main():
                 with torch.inference_mode():
                     if args.experiment == "no_knn":
                         Z_final_t = Z_edit_t
-
-                    elif args.experiment == "soft_residual":
-                        Z_final_t, sd = run_soft_refine(
-                            Z_src_t, Z_edit_t, Bn, Pn, device, args,
-                            use_smoothing=False,
-                            projector_mode=args.soft_projector_mode,
-                        )
-                        dbg.update(sd)
-
-                    elif args.experiment == "soft_residual_smooth":
-                        Z_final_t, sd = run_soft_refine(
-                            Z_src_t, Z_edit_t, Bn, Pn, device, args,
-                            use_smoothing=True,
-                            projector_mode=args.soft_projector_mode,
-                        )
-                        dbg.update(sd)
-
-                    elif args.experiment == "full_space_soft":
-                        Z_final_t, sd = run_soft_refine(
-                            Z_src_t, Z_edit_t, Bn, Pn, device, args,
-                            use_smoothing=False,
-                            projector_mode="identity",
-                        )
-                        dbg.update(sd)
 
                     else:
                         M_t = torch.from_numpy(Bn[:: max(1, args.match_stride)]).float().to(device)
@@ -773,17 +645,6 @@ def main():
         "match_stride": args.match_stride,
         "topk": args.topk,
         "hard_blend_gamma": args.hard_blend_gamma,
-        "soft_beta": args.soft_beta,
-        "soft_cand_k": args.soft_cand_k,
-        "soft_tau": args.soft_tau,
-        "soft_lambda_ac": args.soft_lambda_ac,
-        "soft_lambda_orth": args.soft_lambda_orth,
-        "soft_gate_mode": args.soft_gate_mode,
-        "soft_projector_mode": args.soft_projector_mode,
-        "soft_gate_floor": args.soft_gate_floor,
-        "soft_entropy_power": args.soft_entropy_power,
-        "soft_rank_mode": args.soft_rank_mode,
-        "soft_rank_mix": args.soft_rank_mix,
         "done": done,
         "skipped": skipped,
         "failed": failed,

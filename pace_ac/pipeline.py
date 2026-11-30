@@ -160,12 +160,11 @@ def _locked(rows, out, assets, models, c, resume, bank_dir):
         "implementation": {
             p.name: digest(p)
             for p in (
-                ROOT / "run_pace_ac.py",
-                ROOT / "uot_solvers.py",
-                ROOT / "matcher.py",
-                ROOT / "uot_utils.py",
-                ROOT / "knnvc_utils.py",
-                ROOT / "convert_with_vocoder.py",
+                ROOT / "pace_ac/runner.py",
+                ROOT / "pace_ac/solvers.py",
+                ROOT / "pace_ac/retrieval.py",
+                ROOT / "pace_ac/transport.py",
+                ROOT / "pace_ac/synthesis.py",
                 ROOT / "wavlm/WavLM.py",
                 ROOT / "wavlm/modules.py",
                 ROOT / "hifigan/models.py",
@@ -246,7 +245,7 @@ def _locked(rows, out, assets, models, c, resume, bank_dir):
         ):
             args.extend(["--" + field, c[field]])
         result = subprocess.run(
-            [sys.executable, str(ROOT / "run_pace_ac.py"), *map(str, args)],
+            [sys.executable, str(ROOT / "pace_ac/runner.py"), *map(str, args)],
             env=model_env(weights),
         )
         with log.open("a", buffering=1) as stream:
@@ -296,7 +295,7 @@ def references(directory, work, models, device):
     subprocess.run(
         [
             sys.executable,
-            str(ROOT / "build_banks.py"),
+            str(ROOT / "scripts/build_banks.py"),
             "--strict",
             "--metadata",
             str(metadata),

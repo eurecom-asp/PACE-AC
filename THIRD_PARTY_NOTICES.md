@@ -13,4 +13,8 @@
 | Metrics | JiWER supplies error rates; pystoi supplies intelligibility scoring. [JiWER](https://github.com/jitsi/jiwer) · [pystoi](https://github.com/mpariente/pystoi) |
 | L2-ARCTIC | Corpus authors, attribution/non-commercial terms. [Official corpus and access](https://psi.engr.tamu.edu/l2-arctic-corpus/) |
 
-Dependency and model licenses apply to their respective components. PACE-specific code awaits its own institutional license. [Project status](LICENSE_STATUS.md)
+## PACE-AC license and asset distribution
+
+The authors and EURECOM have yet to approve a complete license for the PACE-specific code. An earlier incomplete MIT notice does not establish a grant. The upstream notices above apply to their respective components; retain them when using the vendored code.
+
+Download model weights from the original publishers. L2-ARCTIC carries CC BY-NC 4.0 conditions. Public redistribution of the specific learned basis, preprocessing arrays and target banks awaits separate written approval. The fixed manifests contain dataset-relative recording identifiers and speaker labels; their institutional distribution review is also outstanding. The repository provides local construction instructions and omits recordings, transcripts, weights and generated speech. [Build the assets](docs/DATA_AND_MODELS.md)

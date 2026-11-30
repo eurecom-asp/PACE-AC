@@ -14,7 +14,6 @@ dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools]
 packages = ["pace_ac", "wavlm", "hifigan"]
-py-modules = ["run_pace_ac", "uot_solvers", "uot_utils", "uot_options", "convert_with_vocoder", "matcher", "knnvc_utils", "soft_refine_utils_v4"]
 
 [project.scripts]
 pace-ac = "pace_ac.cli:main"

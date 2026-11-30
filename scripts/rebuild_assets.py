@@ -63,7 +63,7 @@ def main():
             f"Use a fresh work directory to avoid mixing embedding versions: {emb}"
         )
     run(
-        "extract_embeddings.py",
+        "scripts/extract_embeddings.py",
         "--metadata",
         training,
         "--wav_root",
@@ -80,7 +80,7 @@ def main():
         if not (emb / "train" / (row["utt_id"] + ".npy")).is_file():
             raise RuntimeError(f"Missing embeddings for {row['utt_id']}")
     run(
-        "learn_subspaces.py",
+        "scripts/learn_subspaces.py",
         "--metadata",
         training,
         "--emb_dir",
@@ -91,7 +91,7 @@ def main():
         4,
     )
     run(
-        "build_banks.py",
+        "scripts/build_banks.py",
         "--strict",
         "--metadata",
         training,

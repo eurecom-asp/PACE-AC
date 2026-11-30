@@ -2,9 +2,13 @@
 # -*- coding: utf-8 -*-
 """Build per-accent reservoirs while tracking the source of each retained frame."""
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import argparse
 import os
-from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
@@ -12,8 +16,8 @@ import pandas as pd
 import torch
 
 
-from matcher import KNeighborsVC
-from convert_with_vocoder import build_wavlm, build_hifigan
+from pace_ac.retrieval import KNeighborsVC
+from pace_ac.synthesis import build_wavlm, build_hifigan
 
 
 # ------------------------
@@ -243,7 +247,7 @@ def main():
 
     wavlm = build_wavlm(device)
 
-    this_dir = Path(__file__).resolve().parent
+    this_dir = Path(__file__).resolve().parents[1]
     hifigan_ckpt = Path(os.environ.get("PACE_HIFIGAN_CKPT", str(this_dir / "checkpoints/prematch_g_02500000.pt")))
     hifigan_cfg  = this_dir / "hifigan" / "config_v1_wavlm.json"
     vocoder, hcfg = build_hifigan(hifigan_ckpt, hifigan_cfg, device)

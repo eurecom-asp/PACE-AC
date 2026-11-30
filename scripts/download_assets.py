@@ -98,7 +98,7 @@ def main():
         raise SystemExit(
             "Missing or different historical assets: "
             + ", ".join(bad)
-            + ". No public archive is available. Follow docs/DATA_PREPARATION.md to rebuild, or import with --archive."
+            + ". No public archive is available. Follow docs/DATA_AND_MODELS.md to rebuild, or import with --archive."
         )
     print("All historical asset checksums match.")
 
