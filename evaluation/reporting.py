@@ -16,6 +16,21 @@ METRICS = (
 )
 
 
+CONFIG_FIELDS = (
+    "profile",
+    "uot_solver",
+    "experiment",
+    "alpha_n",
+    "hard_blend_gamma",
+    "topk",
+    "retrieval_space",
+    "downsample",
+    "match_stride",
+    "reg",
+    "reg_m",
+)
+
+
 def write(path, rows):
     if not rows:
         raise ValueError(f"No records for {path.name}")
@@ -28,7 +43,14 @@ def write(path, rows):
 
 def summarize(rows):
     scored = [r for r in rows if "WER" in r]
+    config = {}
+    for field in CONFIG_FIELDS:
+        values = {r[field] for r in rows if r.get(field) not in (None, "")}
+        if len(values) > 1:
+            raise ValueError(f"Mixed {field} values within a named variant")
+        config[field] = next(iter(values), "")
     return dict(
+        **config,
         n_total=len(rows),
         n_generated=sum(r["generation_success"] for r in rows),
         n_failed=sum(not r["generation_success"] for r in rows),
@@ -50,7 +72,7 @@ def summarize(rows):
     )
 
 
-def render(records, metrics, out):
+def render(records, metrics, out, configs=None):
     def key(r):
         return r["variant"], r["utt_id"], r["tgt_acc"]
 
@@ -62,7 +84,19 @@ def render(records, metrics, out):
         raise ValueError(
             f"Mismatch between successful conversions and scored pairs: {len(expected)} vs {len(scores)}"
         )
-    rows = [{**r, **scores.get(key(r), {})} for r in records]
+    rows = []
+    for r in records:
+        config = (configs or {}).get(r["variant"], {})
+        fields = {k: config[k] for k in CONFIG_FIELDS if k in config}
+        if (
+            fields.get("uot_solver")
+            and r.get("uot_solver")
+            and fields["uot_solver"] != r["uot_solver"]
+        ):
+            raise ValueError(
+                "Solver mismatch between run metadata and pair diagnostics"
+            )
+        rows.append({**fields, **r, **scores.get(key(r), {})})
     write(out / "per_utterance_metrics.csv", rows)
     overall = []
     accents = []

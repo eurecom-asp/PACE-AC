@@ -32,6 +32,7 @@ def main():
     out = a.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=False)
     records = []
+    configs = {}
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         if a.manifest:
             runs = Path(tmp)
@@ -40,6 +41,9 @@ def main():
                 raise ValueError("Invalid variant name")
             arm = runs / a.name
             arm.mkdir()
+            receipt = a.manifest.parent / "provenance.json"
+            if receipt.is_file():
+                configs[a.name] = json.loads(receipt.read_text()).get("config", {})
             with a.manifest.open() as f:
                 for r in csv.DictReader(f):
                     r["generation_success"] = r["generation_success"].lower() == "true"
@@ -64,6 +68,9 @@ def main():
                 d.name for d in runs.iterdir() if (d / "conversions.jsonl").is_file()
             )
             for arm in arms:
+                meta = runs / arm / "run_meta.json"
+                if meta.is_file():
+                    configs[arm] = json.loads(meta.read_text())
                 records.extend(
                     {**r, "variant": arm}
                     for r in read_jsonl(runs / arm / "conversions.jsonl")
@@ -100,13 +107,14 @@ def main():
             ],
             check=True,
         )
-    render(records, read_jsonl(out / "raw/metrics.jsonl"), out)
+    render(records, read_jsonl(out / "raw/metrics.jsonl"), out, configs)
     (out / "evaluation_config.json").write_text(
         json.dumps(
             {
                 "reference": "Whisper-base English transcript of source",
                 "aggregation": "macro per pair",
                 "arms": arms,
+                "conversion_configs": configs,
                 "device": a.device,
                 "config": yaml.safe_load(
                     (ROOT / "configs/evaluation.yaml").read_text()
