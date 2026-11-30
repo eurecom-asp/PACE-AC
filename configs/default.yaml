@@ -1,0 +1,13 @@
+{
+  "profile": "historical-v4",
+  "uot_solver": "log-domain",
+  "device": "auto",
+  "encoder_layer": 6,
+  "feature_dim": 1024,
+  "sampling_rate": 16000,
+  "max_iterations": 1000,
+  "stop_threshold": 1.0e-06,
+  "barycenter_epsilon": 1.0e-08,
+  "profile_directory": "configs",
+  "encoder_model": "WavLM-Large"
+}

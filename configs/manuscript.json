@@ -1,0 +1,14 @@
+{
+  "profile": "manuscript",
+  "alpha_n": 1.0,
+  "topk": 4,
+  "hard_blend_gamma": 0.7,
+  "reg": 0.01,
+  "reg_m": 0.1,
+  "downsample": 1,
+  "match_stride": 1,
+  "retrieval_space": "accent",
+  "uot_cost": "sqeuclidean",
+  "status": "specification implementation; not an experimentally reproduced result",
+  "basis_rank": 4
+}

@@ -1,0 +1,3 @@
+# Preserve historical protocol bytes and verbatim third-party license notices.
+*.csv -text whitespace=cr-at-eol
+licenses/* -text -whitespace

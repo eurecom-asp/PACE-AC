@@ -1,0 +1,19 @@
+{
+  "corpus": "L2-ARCTIC",
+  "utterances_in_build_log": {
+    "arabic": 4365,
+    "chinese": 4524,
+    "hindi": 4524,
+    "korean": 4524,
+    "spanish": 4402,
+    "vietnamese": 4528
+  },
+  "layer": 6,
+  "filter": "per-utterance WavLM feature norm quantile",
+  "quantile": 0.25,
+  "utterance_frame_cap": 20,
+  "reservoir_size_per_accent": 50000,
+  "seed": 1234,
+  "overlap_with_evaluation": "Not independently ruled out",
+  "basis_lineage": "RC2 dev R4; original final 5k basis unconfirmed"
+}

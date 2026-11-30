@@ -1,0 +1,3 @@
+# Fixed protocols
+
+jobs_full.csv contains 5,000 pairs on 1,000 sources from six source accent groups. Each source is tested against its five alternative target groups. jobs_sweep.csv contains 1,500 pairs on 300 sources. The two selected-source key files identify the underlying samples. Paths resolve against PACE_DATA_ROOT. The diagnostic manifest covers 24 sources and all five alternative targets (120 pairs). The four crossfit folds contain 1,230, 1,250, 1,250 and 1,270 pairs. Each fold holds out six speakers while fitting the basis and banks on the other 18. Protocol identifiers and speaker metadata await institutional review for public redistribution.

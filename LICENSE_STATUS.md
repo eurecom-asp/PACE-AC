@@ -1,0 +1,5 @@
+# License status — author review required before publication
+
+The archived CPE-AC candidate contains an incomplete MIT notice ending in an ellipsis. It is not a valid complete license text for the PACE-specific code. This release intentionally does not assign a new license or copyright holder on behalf of the authors or EURECOM. Confirm the institution's preferred license and add a complete root `LICENSE` before public distribution.
+
+Third-party notices are retained in `licenses/`, using upstream kNN-VC (https://github.com/bshall/knn-vc/blob/c616845c4e309e24d5927f15adbdf277a3d65358/LICENSE), WavLM (https://github.com/microsoft/unilm), and HiFi-GAN (https://github.com/jik876/hifi-gan). Local backend files were supplied by the author in the historical source bundle; they have not been compared exhaustively to every upstream revision. The notices do not grant rights to the paper-specific code, datasets, or model weights. Obtain consent/authorization before publishing any dataset-derived basis, target bank, or audio.

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68,<81","wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pace-ac"
+version = "1.0.0rc1"
+description = "Partial Accent-Control Editing in Frozen Speech Representations for Accent Conversion"
+requires-python = ">=3.10,<3.11"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools]
+packages = ["pace_ac", "wavlm", "hifigan"]
+py-modules = ["run_pace_ac", "uot_solvers", "uot_utils", "uot_options", "convert_with_vocoder", "matcher", "knnvc_utils", "soft_refine_utils_v4"]
+
+[project.scripts]
+pace-ac = "pace_ac.cli:main"

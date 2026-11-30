@@ -1,0 +1,3 @@
+utt_id,input_wav,target_accent
+example001,audio/source1.wav,korean
+example002,audio/source2.wav,spanish

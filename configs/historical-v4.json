@@ -1,0 +1,19 @@
+{
+  "profile": "historical-v4",
+  "alpha_n": 0.4,
+  "topk": 4,
+  "hard_blend_gamma": 0.7,
+  "reg": 0.01,
+  "reg_m": 0.1,
+  "downsample": 5,
+  "match_stride": 5,
+  "retrieval_space": "full",
+  "uot_cost": "sqeuclidean_squared_again",
+  "bank": {
+    "proto_per_attr": 50000,
+    "per_utt_cap": 20,
+    "min_energy_quantile": 0.25,
+    "seed": 1234
+  },
+  "basis_rank": 4
+}
