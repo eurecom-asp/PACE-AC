@@ -15,3 +15,13 @@ The portable rebuild marks the 1,000 fixed evaluation sources as test and exclud
 4. Verify the basis and all six bank arrays and write a rebuild receipt.
 
 The original frame-level fitter materializes full training matrices in RAM. Provide adequate memory and space for the extracted features. A reduced corpus is suitable for a functional test; its output is a separately identified local asset set. Custom references use the same bank builder and the configured learned basis. They need enough usable frames after striding for the requested neighbors. A custom reference label has no corresponding score in the six-way classifier.
+
+## Inspect individual stages
+
+The complete rebuild command selects training rows and verifies each stage. For step-by-step inspection with the training-only CSV that it produces, run these entry points with fresh output paths:
+
+```bash
+python scripts/extract_embeddings.py --metadata data/rebuild/training_only.csv --data-root "$PACE_DATA_ROOT" --output-dir data/frames --layer 6 --frame-level --device cpu
+python scripts/learn_subspaces.py --metadata data/rebuild/training_only.csv --embedding-dir data/frames --output-dir assets/subspaces
+python scripts/build_banks.py --metadata data/rebuild/training_only.csv --data-root "$PACE_DATA_ROOT" --output-dir assets/banks --device cpu --strict
+```

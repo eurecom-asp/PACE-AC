@@ -33,11 +33,11 @@ def orth(U):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--emb_dir", type=Path, default=Path("embeddings"))
+    ap.add_argument("--emb_dir", "--embedding-dir", type=Path, default=Path("embeddings"))
     ap.add_argument("--metadata", type=Path, default=Path("metadata.csv"))
     ap.add_argument("--r_gender", type=int, default=1)
     ap.add_argument("--r_nat", type=int, default=4)
-    ap.add_argument("--out_dir", type=Path, default=Path("subspaces"))
+    ap.add_argument("--out_dir", "--output-dir", type=Path, default=Path("subspaces"))
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 

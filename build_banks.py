@@ -97,9 +97,9 @@ def parse_args():
     ap = argparse.ArgumentParser("Build accent/nationality banks using KNN-VC features")
     ap.add_argument("--metadata", type=Path, required=True,
                     help="Metadata CSV with path and label columns")
-    ap.add_argument("--wav_root", type=Path, required=True,
+    ap.add_argument("--wav_root", "--data-root", type=Path, required=True,
                     help="Audio root for relative metadata paths")
-    ap.add_argument("--out_dir", type=Path, required=True,
+    ap.add_argument("--out_dir", "--output-dir", type=Path, required=True,
                     help="Directory for bank_nat_<label>.npy")
 
     ap.add_argument("--label_col", type=str, default="accent",

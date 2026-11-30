@@ -96,9 +96,9 @@ def blocks_mean(feats: torch.Tensor, num_samples: int, sr: int = 16000,
 def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--metadata", type=Path, required=True)
-    ap.add_argument("--out_dir", type=Path, required=True)
+    ap.add_argument("--out_dir", "--output-dir", type=Path, required=True)
     ap.add_argument("--device", type=str, default="cuda")
-    ap.add_argument("--wav_root", type=str, default=None)
+    ap.add_argument("--wav_root", "--data-root", type=str, default=None)
     ap.add_argument("--sr", type=int, default=16000)
     ap.add_argument("--layer", type=int, default=None, help="Use 6 for paper frame features; omitted reproduces older extractor last-layer behavior")
     ap.add_argument("--frame-level", action="store_true", help="Save all frames instead of temporal block means")

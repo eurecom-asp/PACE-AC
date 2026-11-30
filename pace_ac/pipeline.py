@@ -18,7 +18,7 @@ from .assets import ROOT, canonical, digest, registry, require_file, valid
 def defaults(profile=None):
     config = yaml.safe_load((ROOT / "configs/default.yaml").read_text())
     name = profile or config["profile"]
-    values = json.loads((ROOT / "configs" / (name + ".json")).read_text())
+    values = json.loads((ROOT / config["profile_directory"] / (name + ".json")).read_text())
     return {**config, **values}
 
 
